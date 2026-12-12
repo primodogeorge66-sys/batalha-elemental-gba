@@ -312,19 +312,29 @@ if (p2Hp <= 0) {
 coins += 30;
 if (mode == 1 && stage < 5) {
 stage++;
-p2Idx = (p2Idx + 3) % 20;
-p1Hp = chars[p1Idx].maxHp;
-p2Hp = chars[p2Idx].maxHp;
-phase = 3; timer = 50;
-} else state = 0;
-} else if (p1Hp <= 0) {
-state = 0;
-} else {
-phase = 0;
+                if (!projP1.active && !projP2.active && hurtTimer == 0) {
+                    p1Shield = 0; p1Dodge = 0; p2Shield = 0;
+                    if (p2Hp <= 0) {
+                        coins += 30;
+                        if (mode == 1 && stage < 5) {
+                            stage++;
+                            p2Idx = (p2Idx + 3) % 20;
+                            p1Hp = chars[p1Idx].maxHp;
+                            p2Hp = chars[p2Idx].maxHp;
+                            phase = 3; timer = 50;
+                        } else {
+                            state = 0;
+                        }
+                    } else if (p1Hp <= 0) {
+                        state = 0;
+                    } else {
+                        phase = 0;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
-}
-}
-}
-}
-return 0;
+
             }
