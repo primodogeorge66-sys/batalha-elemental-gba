@@ -3,8 +3,6 @@
 _start:
     b start_rom
     .fill 156, 1, 0
-    .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    .byte 0x00, 0x00, 0x00, 0x00
     .ascii "BATALHAELEM "
     .ascii "BELE"
     .ascii "00"
@@ -14,6 +12,7 @@ _start:
     .byte 0x00
     .byte 0x00
     .byte 0x00, 0x00
+    .align 2
 start_rom:
     mov r0, #0x12
     msr cpsr, r0
