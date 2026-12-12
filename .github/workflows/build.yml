@@ -3,17 +3,16 @@ on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Instalar compilador ARM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
       - name: Compilar ROM GBA
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=/opt/devkitpro/devkitARM
-          export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
-          arm-none-eabi-gcc -mthumb -mthumb-interwork -specs=gba.specs main.c -o jogo.elf
+          arm-none-eabi-gcc -mthumb -mthumb-interwork -specs=nosys.specs -T gba.ld crt0.s main.c -o jogo.elf
           arm-none-eabi-objcopy -O binary jogo.elf BatalhaElemental.gba
-          gbafix BatalhaElemental.gba
       - uses: actions/upload-artifact@v4
         with:
           name: BatalhaElemental-GBA
