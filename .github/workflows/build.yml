@@ -1,0 +1,16 @@
+name: Compilar GBA
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar ROM GBA
+        run: |
+          arm-none-eabi-gcc -mthumb -mthumb-interwork -specs=gba.specs main.c -o jogo.elf
+          arm-none-eabi-objcopy -O binary jogo.elf BatalhaElemental.gba
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatalhaElemental-GBA
+          path: BatalhaElemental.gba
