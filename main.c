@@ -1,4 +1,4 @@
-// main.c - Batalha Elemental GBA com Personagens Articulados e Animados (240x160)
+// main.c - Batalha Elemental GBA (240x160)
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -22,26 +22,26 @@
 #define RGB15(r,g,b) ((r) | ((g)<<5) | ((b)<<10))
 
 const uint16_t ELEM_PRIMARY[5] = {
-    RGB15(20, 12, 5),  // 0: Terra
-    RGB15(8, 26, 18),  // 1: Vento
-    RGB15(30, 8, 4),   // 2: Fogo
-    RGB15(5, 16, 30),  // 3: Agua
-    RGB15(31, 29, 5)   // 4: Raio
+    RGB15(20, 12, 5),
+    RGB15(8, 26, 18),
+    RGB15(30, 8, 4),
+    RGB15(5, 16, 30),
+    RGB15(31, 29, 5)
 };
 
 const uint16_t ELEM_ACCENT[5] = {
-    RGB15(28, 22, 10), // Terra claro
-    RGB15(20, 31, 26), // Vento claro
-    RGB15(31, 22, 4),  // Fogo claro
-    RGB15(16, 26, 31), // Agua claro
-    RGB15(31, 31, 22)  // Raio claro
+    RGB15(28, 22, 10),
+    RGB15(20, 31, 26),
+    RGB15(31, 22, 4),
+    RGB15(16, 26, 31),
+    RGB15(31, 31, 22)
 };
 
 const uint16_t MAP_BG[4] = {
-    RGB15(8, 6, 3),    // Vale Rochoso
-    RGB15(4, 10, 8),   // Pico dos Ventos
-    RGB15(12, 3, 2),   // Cratera Vulcanica
-    RGB15(2, 6, 12)    // Templo Submerso
+    RGB15(8, 6, 3),
+    RGB15(4, 10, 8),
+    RGB15(12, 3, 2),
+    RGB15(2, 6, 12)
 };
 
 typedef struct {
@@ -70,7 +70,8 @@ typedef struct {
 } Particle;
 
 CharData chars[20];
-Projectile projs[4];
+Projectile projP1;
+Projectile projP2;
 Particle parts[24];
 
 uint16_t prevKeys = 0x03FF;
@@ -244,7 +245,8 @@ int main() {
                 p1Hp = chars[p1Idx].maxHp;
                 p2Hp = chars[p2Idx].maxHp;
                 p1Sp = 0;
-                for (int i = 0; i < 4; i++) projs[i].active = 0;
+                projP1.active = 0;
+                projP2.active = 0;
                 phase = 3;
                 timer = 60;
                 state = 2;
@@ -301,69 +303,10 @@ int main() {
                     else {
                         int bonus = (chars[p1Idx].elem == mapIdx) ? 6 : 0;
                         if (selMove == 1) {
-int dmg = (p1Sp >= 80) ? (chars[p1Idx].atk * 2 + bonus) : (chars[p1Idx].atk + bonus);
-if (p1Sp >= 80) p1Sp = 0;
-projs[0] = (Projectile){1, 1, 56, 96, 4, 0, dmg, RGB15(31,26,0), RGB15(31,31,31)};
-p1Anim = 1;
-} else if (selMove == 2) p1Shield = 1;
-else if (selMove == 3) p1Dodge = 1;
-if ((p2Hp < 30) && (p1Sp >= 80)) p2Shield = 1;
-else {
-projs[1] = (Projectile){1, 2, 180, 96, -4, 0, chars[p2Idx].atk, ELEM_PRIMARY[chars[p2Idx].elem], ELEM_ACCENT[chars[p2Idx].elem]};
-p2Anim = 1;
-}
-phase = 2;
-}
-}
-} else if (phase == 1) {
-drawRect(194, aimY - 4, 8, 8, RGB15(31, 0, 0));
-if (keyPressed(KEY_UP) && aimY > 45) aimY -= 12;
-if (keyPressed(KEY_DOWN) && aimY < 115) aimY += 12;
-if (keyPressed(KEY_A)) {
-int bonus = (chars[p1Idx].elem == mapIdx) ? 6 : 0;
-int vy = (aimY - 98) / 20;
-projs[0] = (Projectile){1, 1, 56, 96, 4, vy, chars[p1Idx].atk + bonus, ELEM_PRIMARY[chars[p1Idx].elem], ELEM_ACCENT[chars[p1Idx].elem]};
-projs[1] = (Projectile){1, 2, 180, 96, -4, 0, chars[p2Idx].atk, ELEM_PRIMARY[chars[p2Idx].elem], ELEM_ACCENT[chars[p2Idx].elem]};
-p1Anim = 1;
-p2Anim = 1;
-phase = 2;
-}
-} else if (phase == 2) {
-int anyActive = 0;
-for (int i = 0; i < 2; i++) {
-if (!projs[i].active) continue;
-anyActive = 1;
-projs[i].x += projs[i].vx;
-projs[i].y += projs[i].vy;
-drawRect(projs[i].x - 1, projs[i].y - 1, 10, 10, projs[i].color);
-drawRect(projs[i].x + 2, projs[i].y + 2, 4, 4, projs[i].core);
-if (frameCount % 2 == 0) spawnParticles(projs[i].x + 4, projs[i].y + 4, projs[i].core, 1);
-if (projs[0].active && projs[1].active &&
-abs(projs[0].x - projs[1].x) < 10 && abs(projs[0].y - projs[1].y) < 10) {
-spawnParticles(projs[0].x, projs[0].y, RGB15(31, 31, 31), 10);
-projs[0].active = 0;
-projs[1].active = 0;
-}
-if (projs[i].active && projs[i].owner == 1 && projs[i].x >= 188) {
-if (abs(projs[i].y - 98) < 22) {
-int dmg = p2Shield ? (projs[i].dmg / 3) : projs[i].dmg;
-p2Hp -= dmg;
-p1Sp = (p1Sp + 30 > 100) ? 100 : p1Sp + 30;
-p2Anim = 3; hurtTimer = 15;
-spawnParticles(198, 98, projs[i].core, 8);
-}
-projs[i].active = 0;
-} else if (projs[i].active && projs[i].owner == 2 && projs[i].x <= 48) {
-if (!p1Dodge) {
-int dmg = p1Shield ? (projs[i].dmg / 3) : projs[i].dmg;
-p1Hp -= dmg;
-p1Anim = 3; hurtTimer = 15;
-spawnParticles(42, 98, projs[i].core, 8);
-}
-projs[i].active = 0;
-}
-}
-if (!anyActive && hurtTimer == 0) {
+                            int dmg = (p1Sp >= 80) ? (chars[p1Idx].atk * 2 + bonus) : (chars[p1Idx].atk + bonus);
+                            if (p1Sp >= 80) p1Sp = 0;
+                            projP1 = (Projectile){1, 1, 56, 96, 4, 0, dmg, RGB15(31,26,0), RGB15(31,31,31)};
+                            p1Anim = 1;if (!projP1.active && !projP2.active && hurtTimer == 0) {
 p1Shield = 0; p1Dodge = 0; p2Shield = 0;
 if (p2Hp <= 0) {
 coins += 30;
@@ -384,4 +327,4 @@ phase = 0;
 }
 }
 return 0;
-}
+            }
