@@ -329,7 +329,7 @@ stage++;
                         state = 0;
                     } else {
                         phase = 0;
-                    }
+                              }
                 }
             }
         }
@@ -337,4 +337,3 @@ stage++;
     return 0;
 }
 
-            }
